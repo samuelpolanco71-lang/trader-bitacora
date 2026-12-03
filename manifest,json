@@ -1,0 +1,15 @@
+{
+  "name": "TRADER BITÁCORA",
+  "short_name": "Trader Bitácora",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1416",
+  "theme_color": "#0b1416",
+  "icons": [
+    {
+      "src": "./logo.png.jpeg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg"
+    }
+  ]
+}
