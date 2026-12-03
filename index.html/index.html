@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TRADER BITÁCORA · Demo</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --card: #121b22;
+      --card-2: #18242e;
+      --text: #eef4f8;
+      --muted: #8fa3b0;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #19c3b1;
+      --accent-soft: rgba(25, 195, 177, 0.16);
+      --win: #22c55e;
+      --loss: #f97316;
+      --be: #94a3b8;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* Portada y Avatar interactivos */
+    .hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d1f26 0%, #15343d 55%, #0a1419 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .cover-area {
+      height: 125px;
+      width: 100%;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+
+    .cover-hint {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .demo-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: var(--accent);
+      color: #06201d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px 14px 14px;
+      margin-top: -28px;
+      position: relative;
+    }
+
+    .avatar-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid var(--accent);
+      background: linear-gradient(145deg, #163038, #0c191e);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      padding-top: 28px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Tarjetas y métricas */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .pos { color: var(--win); }
+    .neg { color: var(--loss); }
+
+    /* Formularios */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.85; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05201d;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--loss);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    /* Lista de operaciones */
+    .trade-item {
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--be);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trade-item.win { border-left-color: var(--win); }
+    .trade-item.loss { border-left-color: var(--loss); }
+
+    .trade-pair {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .trade-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .trade-pnl {
+      font-weight: 800;
+      font-size: 15px;
+      text-align: right;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Calendario */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      background: var(--card-2);
+      border-radius: 9px;
+      padding: 7px 2px;
+      min-height: 48px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border: none;
+    }
+
+    .cal-day.day-win {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .cal-day.day-loss {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: rgba(249, 115, 22, 0.45);
+    }
+
+    /* Paleta de colores */
+    .swatches {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.08);
+    }
+
+    /* Navegación inferior */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Cabecera visual interactiva -->
+    <div class="hero">
+      <div class="cover-area" id="coverArea" onclick="document.getElementById('coverInput').click()">
+        <span class="cover-hint" data-i18n="tap_cover">Toca para portada</span>
+        <span class="demo-pill" data-i18n="demo_badge">CUENTA DEMO</span>
+      </div>
+      <div class="profile-bar">
+        <button class="avatar-btn" id="avatarBtn" onclick="document.getElementById('avatarInput').click()" title="Cambiar imagen">
+          TB
+        </button>
+        <div class="profile-info">
+          <div class="app-title" id="headerTitle">TRADER BITÁCORA</div>
+          <div class="app-sub" data-i18n="demo_sub">Simulador y registro de práctica Demo</div>
+        </div>
+      </div>
+      <input type="file" id="coverInput" accept="image/*" hidden />
+      <input type="file" id="avatarInput" accept="image/*" hidden />
+    </div>
+
+    <!-- TAB 1: INICIO -->
+    <section class="tab active" id="tab-home">
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="summary_title">Resumen Demo</span>
+          <span id="currencyBadge">EUR €</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="balance_label">Balance Demo Actual</div>
+            <div class="stat-val" id="statBalance">0,00 €</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="net_pnl_label">PnL Neto Operaciones</div>
+            <div class="stat-val" id="statPnl">0,00 €</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="winrate_label">Efectividad (Win Rate)</div>
+            <div class="stat-val" id="statWinrate">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" data-i18n="trades_count_label">Operaciones Demo</div>
+            <div class="stat-val" id="statCount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="recent_trades">Últimas Operaciones Demo</span>
+        </div>
+        <div id="tradesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NUEVA OPERACIÓN -->
+    <section class="tab" id="tab-new">
+      <div class="card">
+        <div class="card-title" data-i18n="new_trade_title">Registrar Operación Demo</div>
+        <form id="tradeForm" class="form-grid">
+          <div>
+            <label data-i18n="pair_label">Activo / Par</label>
+            <input type="text" id="tPair" placeholder="EUR/USD, XAUUSD, BTC..." required />
+          </div>
+          <div>
+            <label data-i18n="date_label">Fecha</label>
+            <input type="date" id="tDate" required />
+          </div>
+          <div>
+            <label data-i18n="dir_label">Dirección</label>
+            <select id="tDir">
+              <option value="BUY">BUY / Compra</option>
+              <option value="SELL">SELL / Venta</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="tf_label">Temporalidad</label>
+            <select id="tTf">
+              <option value="5M">5M</option>
+              <option value="15M" selected>15M</option>
+              <option value="30M">30M</option>
+              <option value="1H">1H</option>
+              <option value="4H">4H</option>
+              <option value="1D">1D</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="result_label">Resultado</label>
+            <select id="tResult">
+              <option value="WIN">WIN (Ganada)</option>
+              <option value="LOSS">LOSS (Perdida)</option>
+              <option value="BE">Break Even (0)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="amount_label">Monto Ganado / Perdido</label>
+            <input type="number" step="0.01" id="tAmount" placeholder="Ej: 25.00" required />
+          </div>
+          <div>
+            <label data-i18n="rr_label">Ratio R:B</label>
+            <select id="tRr">
+              <option value="1:1">1:1</option>
+              <option value="1:2" selected>1:2</option>
+              <option value="1:3">1:3</option>
+              <option value="1:4">1:4+</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="session_label">Sesión</label>
+            <select id="tSession">
+              <option value="Londres">Londres</option>
+              <option value="Nueva York">Nueva York</option>
+              <option value="Asia">Asia</option>
+            </select>
+          </div>
+          <div class="full">
+            <label data-i18n="notes_label">Notas / Confluencias (Estructura, RSI, EMA...)</label>
+            <textarea id="tNotes" placeholder="Ej: Ruptura de resistencia + retesteo en 15M..."></textarea>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" data-i18n="save_trade_btn">Guardar Operación Demo</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALENDARIO -->
+    <section class="tab" id="tab-cal">
+      <div class="card">
+        <div class="cal-header">
+          <button class="btn-secondary" style="width:auto;padding:6px 12px;" onclick="changeMonth(-1)">◀</button>
+          <strong id="calMonthLabel"></strong>
+          <button class="btn-secondary" style="width:auto;padding:6px 12px;" onclick="changeMonth(1)">▶</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AJUSTES -->
+    <section class="tab" id="tab-settings">
+      <div class="card">
+        <div class="card-title" data-i18n="settings_title">Ajustes Generales</div>
+        <div class="form-grid">
+          <div class="full">
+            <label data-i18n="journal_name_label">Nombre de la Bitácora</label>
+            <input type="text" id="sTitle" value="TRADER BITÁCORA" />
+          </div>
+          <div>
+            <label data-i18n="lang_label">Idioma</label>
+            <select id="sLang">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="it">Italiano</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="currency_label">Moneda</label>
+            <select id="sCurrency">
+              <option value="€">EUR €</option>
+              <option value="$">USD $</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="theme_label">Tema</label>
+            <select id="sTheme">
+              <option value="dark">Oscuro</option>
+              <option value="light">Claro</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="accent_label">Color libre</label>
+            <input type="color" id="sColorPicker" value="#19c3b1" style="height:40px;padding:3px;" />
+          </div>
+          <div class="full">
+            <div class="swatches" id="swatches"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Capital Demo -->
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="capital_title">Capital Inicial / Movimientos Demo</span>
+          <span id="capTotalLabel">0,00 €</span>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label data-i18n="mov_type">Tipo</label>
+            <select id="cType">
+              <option value="deposit">Aporte / Saldo Demo (+)</option>
+              <option value="withdraw">Retiro / Ajuste (-)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="mov_amount">Monto</label>
+            <input type="number" step="0.01" id="cAmount" placeholder="1000.00" />
+          </div>
+          <div class="full">
+            <button type="button" class="btn btn-primary" onclick="addCapitalMove()" data-i18n="add_move_btn">Registrar movimiento Demo</button>
+          </div>
+        </div>
+        <div id="capitalList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Copia de seguridad JSON -->
+      <div class="card">
+        <div class="card-title" data-i18n="backup_title">Copia de Seguridad Demo (JSON)</div>
+        <div class="form-grid">
+          <div>
+            <button type="button" class="btn btn-secondary" onclick="exportJSON()" data-i18n="export_btn">Exportar JSON</button>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFile').click()" data-i18n="import_btn">Importar JSON</button>
+            <input type="file" id="importFile" accept=".json" hidden onchange="importJSON(event)" />
+          </div>
+          <div class="full">
+            <button type="button" class="btn btn-danger" onclick="resetDemo()" data-i18n="reset_btn">Reiniciar datos Demo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Barra inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('home', this)">
+      <span class="nav-icon">⌂</span>
+      <span data-i18n="nav_home">Inicio</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('new', this)">
+      <span class="nav-icon">＋</span>
+      <span data-i18n="nav_new">Nueva Op.</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('cal', this)">
+      <span class="nav-icon">📅</span>
+      <span data-i18n="nav_cal">Calendario</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('settings', this)">
+      <span class="nav-icon">⚙</span>
+      <span data-i18n="nav_settings">Ajustes</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "tb_demo_account_v1";
+    const PRESET_COLORS = ["#19c3b1", "#38bdf8", "#a78bfa", "#f472b6", "#f59e0b", "#22c55e", "#ef4444"];
+
+    const I18N = {
+      es: {
+        tap_cover: "Toca para portada",
+        demo_badge: "CUENTA DEMO",
+        demo_sub: "Simulador y registro de práctica Demo",
+        summary_title: "Resumen Demo",
+        balance_label: "Balance Demo Actual",
+        net_pnl_label: "PnL Neto Operaciones",
+        winrate_label: "Efectividad (Win Rate)",
+        trades_count_label: "Operaciones Demo",
+        recent_trades: "Últimas Operaciones Demo",
+        new_trade_title: "Registrar Operación Demo",
+        pair_label: "Activo / Par",
+        date_label: "Fecha",
+        dir_label: "Dirección",
+        tf_label: "Temporalidad",
+        result_label: "Resultado",
+        amount_label: "Monto Ganado / Perdido",
+        rr_label: "Ratio R:B",
+        session_label: "Sesión",
+        notes_label: "Notas / Confluencias",
+        save_trade_btn: "Guardar Operación Demo",
+        settings_title: "Ajustes Generales",
+        journal_name_label: "Nombre de la Bitácora",
+        lang_label: "Idioma",
+        currency_label: "Moneda",
+        theme_label: "Tema",
+        accent_label: "Color libre",
+        capital_title: "Capital / Movimientos Demo",
+        mov_type: "Tipo",
+        mov_amount: "Monto",
+        add_move_btn: "Registrar movimiento Demo",
+        backup_title: "Copia de Seguridad Demo (JSON)",
+        export_btn: "Exportar JSON",
+        import_btn: "Importar JSON",
+        reset_btn: "Reiniciar datos Demo",
+        nav_home: "Inicio",
+        nav_new: "Nueva Op.",
+        nav_cal: "Calendario",
+        nav_settings: "Ajustes",
+        no_trades: "Aún no hay operaciones Demo registradas."
+      },
+      en: {
+        tap_cover: "Tap for cover",
+        demo_badge: "DEMO ACCOUNT",
+        demo_sub: "Demo practice journal & tracker",
+        summary_title: "Demo Summary",
+        balance_label: "Current Demo Balance",
+        net_pnl_label: "Net Trade PnL",
+        winrate_label: "Win Rate",
+        trades_count_label: "Demo Trades",
+        recent_trades: "Recent Demo Trades",
+        new_trade_title: "Log Demo Trade",
+        pair_label: "Asset / Pair",
+        date_label: "Date",
+        dir_label: "Direction",
+        tf_label: "Timeframe",
+        result_label: "Result",
+        amount_label: "Profit / Loss Amount",
+        rr_label: "R:R Ratio",
+        session_label: "Session",
+        notes_label: "Notes / Confluences",
+        save_trade_btn: "Save Demo Trade",
+        settings_title: "General Settings",
+        journal_name_label: "Journal Name",
+        lang_label: "Language",
+        currency_label: "Currency",
+        theme_label: "Theme",
+        accent_label: "Custom Color",
+        capital_title: "Demo Capital / Transfers",
+        mov_type: "Type",
+        mov_amount: "Amount",
+        add_move_btn: "Add Demo Transfer",
+        backup_title: "Demo Backup (JSON)",
+        export_btn: "Export JSON",
+        import_btn: "Import JSON",
+        reset_btn: "Reset Demo Data",
+        nav_home: "Home",
+        nav_new: "New Trade",
+        nav_cal: "Calendar",
+        nav_settings: "Settings",
+        no_trades: "No Demo trades logged yet."
+      },
+      it: {
+        tap_cover: "Tocca per copertina",
+        demo_badge: "CONTO DEMO",
+        demo_sub: "Diario di pratica e simulazione Demo",
+        summary_title: "Riepilogo Demo",
+        balance_label: "Saldo Demo Attuale",
+        net_pnl_label: "PnL Netto Operazioni",
+        winrate_label: "Percentuale Vincita",
+        trades_count_label: "Operazioni Demo",
+        recent_trades: "Ultime Operazioni Demo",
+        new_trade_title: "Registra Operazione Demo",
+        pair_label: "Asset / Coppia",
+        date_label: "Data",
+        dir_label: "Direzione",
+        tf_label: "Timeframe",
+        result_label: "Risultato",
+        amount_label: "Importo Guadagno / Perdita",
+        rr_label: "Rapporto R:R",
+        session_label: "Sessione",
+        notes_label: "Note / Confluenze",
+        save_trade_btn: "Salva Operazione Demo",
+        settings_title: "Impostazioni Generali",
+        journal_name_label: "Nome del Diario",
+        lang_label: "Lingua",
+        currency_label: "Valuta",
+        theme_label: "Tema",
+        accent_label: "Colore libero",
+        capital_title: "Capitale / Movimenti Demo",
+        mov_type: "Tipo",
+        mov_amount: "Importo",
+        add_move_btn: "Registra movimento Demo",
+        backup_title: "Backup Demo (JSON)",
+        export_btn: "Esporta JSON",
+        import_btn: "Importa JSON",
+        reset_btn: "Azzera dati Demo",
+        nav_home: "Home",
+        nav_new: "Nuova Op.",
+        nav_cal: "Calendario",
+        nav_settings: "Impostazioni",
+        no_trades: "Nessuna operazione Demo registrata."
+      }
+    };
+
+    let state = loadState();
+    let calDate = new Date();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        title: "TRADER BITÁCORA",
+        lang: "es",
+        currency: "€",
+        theme: "dark",
+        accent: "#19c3b1",
+        avatar: "",
+        cover: "",
+        capitalMoves: [{ id: 1, type: "deposit", amount: 1000, date: new Date().toISOString().slice(0, 10) }],
+        trades: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtMoney(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + state.currency;
+    }
+
+    function applyThemeAndLang() {
+      document.documentElement.style.setProperty("--accent", state.accent);
+      document.body.classList.toggle("light", state.theme === "light");
+      document.getElementById("headerTitle").textContent = state.title || "TRADER BITÁCORA";
+      document.getElementById("currencyBadge").textContent = (state.currency === "€" ? "EUR €" : "USD $");
+
+      const dict = I18N[state.lang] || I18N.es;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      const avatarBtn = document.getElementById("avatarBtn");
+      avatarBtn.innerHTML = state.avatar ? `<img src="${state.avatar}" alt="TB" />` : "TB";
+
+      const coverArea = document.getElementById("coverArea");
+      coverArea.style.backgroundImage = state.cover ? `url(${state.cover})` : "";
+
+      document.getElementById("sTitle").value = state.title;
+      document.getElementById("sLang").value = state.lang;
+      document.getElementById("sCurrency").value = state.currency;
+      document.getElementById("sTheme").value = state.theme;
+      document.getElementById("sColorPicker").value = state.accent;
+    }
+
+    function renderAll() {
+      applyThemeAndLang();
+
+      const capTotal = state.capitalMoves.reduce((acc, m) => acc + (m.type === "deposit" ? m.amount : -m.amount), 0);
+      const tradesPnl = state.trades.reduce((acc, t) => acc + t.pnl, 0);
+      const balance = capTotal + tradesPnl;
+
+      const wins = state.trades.filter(t => t.result === "WIN").length;
+      const winrate = state.trades.length ? Math.round((wins / state.trades.length) * 100) : 0;
+
+      document.getElementById("statBalance").textContent = fmtMoney(balance);
+      const pnlEl = document.getElementById("statPnl");
+      pnlEl.textContent = (tradesPnl >= 0 ? "+" : "") + fmtMoney(tradesPnl);
+      pnlEl.className = "stat-val " + (tradesPnl >= 0 ? "pos" : "neg");
+      document.getElementById("statWinrate").textContent = winrate + "%";
+      document.getElementById("statCount").textContent = state.trades.length;
+      document.getElementById("capTotalLabel").textContent = fmtMoney(capTotal);
+
+      // Render operaciones
+      const list = document.getElementById("tradesList");
+      if (!state.trades.length) {
+        list.innerHTML = `<p style="font-size:13px;color:var(--muted);text-align:center;padding:14px 0;">${(I18N[state.lang] || I18N.es).no_trades}</p>`;
+      } else {
+        list.innerHTML = state.trades.slice().reverse().map(t => `
+          <div class="trade-item ${t.result.toLowerCase()}">
+            <div>
+              <div class="trade-pair">${t.pair} · ${t.dir} (${t.tf})</div>
+              <div class="trade-meta">${t.date} · ${t.session} · R:B ${t.rr}${t.notes ? " · " + t.notes : ""}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="trade-pnl ${t.pnl >= 0 ? "pos" : "neg"}">${t.pnl >= 0 ? "+" : ""}${fmtMoney(t.pnl)}</div>
+              <button class="del-btn" onclick="deleteTrade(${t.id})">✕</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Render movimientos capital
+      const capList = document.getElementById("capitalList");
+      capList.innerHTML = state.capitalMoves.slice().reverse().map(m => `
+        <div class="trade-item ${m.type === "deposit" ? "win" : "loss"}">
+          <div>
+            <div class="trade-pair">${m.type === "deposit" ? "Aporte Demo" : "Retiro Demo"}</div>
+            <div class="trade-meta">${m.date}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div class="trade-pnl ${m.type === "deposit" ? "pos" : "neg"}">${m.type === "deposit" ? "+" : "-"}${fmtMoney(m.amount)}</div>
+            <button class="del-btn" onclick="deleteCapMove(${m.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+      document.getElementById("calMonthLabel").textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const dows = ["D", "L", "M", "X", "J", "V", "S"];
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayTrades = state.trades.filter(t => t.date === iso);
+        const sum = dayTrades.reduce((a, b) => a + b.pnl, 0);
+        let cls = "cal-day";
+        if (dayTrades.length) cls += sum >= 0 ? " day-win" : " day-loss";
+
+        html += `
+          <div class="${cls}">
+            <strong>${day}</strong>
+            <span>${dayTrades.length ? (sum >= 0 ? "+" : "") + sum.toFixed(0) : ""}</span>
+          </div>
+        `;
+      }
+      document.getElementById("calGrid").innerHTML = html;
+    }
+
+    function changeMonth(delta) {
+      calDate.setMonth(calDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
+
+    document.getElementById("tradeForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const res = document.getElementById("tResult").value;
+      const rawAmt = Math.abs(parseFloat(document.getElementById("tAmount").value) || 0);
+      const pnl = res === "WIN" ? rawAmt : res === "LOSS" ? -rawAmt : 0;
+
+      state.trades.push({
+        id: Date.now(),
+        pair: document.getElementById("tPair").value.trim().toUpperCase(),
+        date: document.getElementById("tDate").value,
+        dir: document.getElementById("tDir").value,
+        tf: document.getElementById("tTf").value,
+        result: res,
+        pnl,
+        rr: document.getElementById("tRr").value,
+        session: document.getElementById("tSession").value,
+        notes: document.getElementById("tNotes").value.trim()
+      });
+
+      saveState();
+      e.target.reset();
+      document.getElementById("tDate").value = new Date().toISOString().slice(0, 10);
+      renderAll();
+      switchTab("home", document.querySelector(".nav-btn"));
+    });
+
+    function deleteTrade(id) {
+      state.trades = state.trades.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function addCapitalMove() {
+      const amount = Math.abs(parseFloat(document.getElementById("cAmount").value) || 0);
+      if (!amount) return;
+      state.capitalMoves.push({
+        id: Date.now(),
+        type: document.getElementById("cType").value,
+        amount,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      document.getElementById("cAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function deleteCapMove(id) {
+      state.capitalMoves = state.capitalMoves.filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // Imágenes directas al tocar portada o avatar
+    function handleImageUpload(inputEl, field) {
+      inputEl.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state[field] = ev.target.result;
+          saveState();
+          renderAll();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    handleImageUpload(document.getElementById("avatarInput"), "avatar");
+    handleImageUpload(document.getElementById("coverInput"), "cover");
+
+    // Ajustes en tiempo real
+    document.getElementById("sTitle").addEventListener("input", e => { state.title = e.target.value; saveState(); applyThemeAndLang(); });
+    document.getElementById("sLang").addEventListener("change", e => { state.lang = e.target.value; saveState(); renderAll(); });
+    document.getElementById("sCurrency").addEventListener("change", e => { state.currency = e.target.value; saveState(); renderAll(); });
+    document.getElementById("sTheme").addEventListener("change", e => { state.theme = e.target.value; saveState(); applyThemeAndLang(); });
+    document.getElementById("sColorPicker").addEventListener("input", e => { state.accent = e.target.value; saveState(); applyThemeAndLang(); });
+
+    const swatchBox = document.getElementById("swatches");
+    PRESET_COLORS.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "swatch";
+      btn.style.background = c;
+      btn.onclick = () => { state.accent = c; saveState(); applyThemeAndLang(); };
+      swatchBox.appendChild(btn);
+    });
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "trader-bitacora-demo-backup.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state = { ...state, ...parsed };
+          saveState();
+          renderAll();
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemo() {
+      if (!confirm("¿Seguro que quieres reiniciar todos los datos Demo?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
